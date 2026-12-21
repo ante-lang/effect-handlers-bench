@@ -1,0 +1,25 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+
+effect Emit =
+    emit: fn I64 -> Unit
+
+range (l: I64) (u: I64): Unit can Emit =
+    if l > u then ()
+    else
+        emit l
+        range (l + 1) u
+
+run (n: I64): I64 =
+    var s = 0
+    handle range 0 n
+    | emit e ->
+        s := s + e
+        resume ()
+    s
+
+main () =
+    n = parse_i64 (nth Env.args 1) ~> on_fail do 5
+    r = run n
+    println r

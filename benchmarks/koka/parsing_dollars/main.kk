@@ -42,7 +42,7 @@ fun sum(action : () -> <emit|e> ()) : e int
   s
 
 fun catch(action : () -> <stop|e> ()) : e ()
-  with ctl stop()
+  with final ctl stop()
     ()
   action()
 
@@ -66,7 +66,7 @@ fun run(n : int)
   sum({ catch({ feed(n, { parse(0) })})})
 
 pub fun main()
-  val n = get-args().head("").parse-int-default(10)
+  val n = get-args().head("").parse-int.default(10)
   val r = run(n)
   println(r)
 

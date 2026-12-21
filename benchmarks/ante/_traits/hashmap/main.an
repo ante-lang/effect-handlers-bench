@@ -1,0 +1,16 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+import Std.Collections.HashMap.module, type, drop_hashmap
+
+// `HashMap` keeps its `Hash` dictionary in a field, and its functions take `Eq` implicitly
+main () =
+    n = on_fail (do parse_i64 (nth Env.args 1)) do 10
+    var map: HashMap (I64, I64) I64 = HashMap.empty ()
+    for i in 0 .. n do
+        ignore (insert map (i % 1000, i) i)
+    var found = 0
+    for round in 0 .. 10 do
+        for i in 0 .. n do
+            if contains map (i % 1000, i + round % 2) then found += 1
+    println found

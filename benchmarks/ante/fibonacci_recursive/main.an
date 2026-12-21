@@ -1,0 +1,12 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+
+fibonacci (n: I64): I64 =
+    if n == 0 then 0
+    else if n == 1 then 1
+    else fibonacci (n - 1) + fibonacci (n - 2)
+
+main () =
+    n = parse_i64 (nth Env.args 1) ~> on_fail do 5
+    println (fibonacci n)

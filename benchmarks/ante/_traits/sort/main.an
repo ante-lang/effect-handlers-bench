@@ -1,0 +1,16 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+import Std.Collections.Vec
+
+// `sort` compares elements through the `Cmp` dictionary of the pair and its fields
+main () =
+    n = on_fail (do parse_i64 (nth Env.args 1)) do 10
+    var v = Vec.empty ()
+    var x = 12345
+    for i in 0 .. n do
+        x := (x * 1103515245 + 12345) % 2147483648
+        push v (x % 1000, i)
+    sort v
+    (a, b) = get_unchecked v (Usz (n / 2))
+    println (a + b)

@@ -1,0 +1,34 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+
+effect Abort =
+    done: fn I64 -> Never
+
+shared type List =
+    | Nil
+    | Cons I64 List
+
+product (xs: List): I64 can Abort =
+    match xs
+    | Nil -> 0
+    | Cons y ys -> if y == 0 then done 0 else y * product ys
+
+enumerate (i: I64): List =
+    if i < 0 then Nil
+    else Cons i (enumerate (i - 1))
+
+run_product (xs: List): I64 =
+    handle product xs
+    | done r -> r
+
+run (n: I64): I64 =
+    xs = enumerate 1000
+    loop (i = n) (a = 0) ->
+        if i == 0 then a
+        else recur (i - 1) (a + run_product xs)
+
+main () =
+    n = parse_i64 (nth Env.args 1) ~> on_fail do 5
+    r = run n
+    println r

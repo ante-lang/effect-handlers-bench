@@ -1,15 +1,12 @@
-import io/args
-import immutable/list
-import immutable/option
-import text/string
+import args
 
 record Triple(a: Int, b: Int, c: Int)
 
-effect Flip {
-  def flip(): Boolean
+interface Flip {
+  def flip(): Bool
 }
 
-effect Fail {
+interface Fail {
   def fail(): Nothing
 }
 
@@ -48,7 +45,7 @@ def run(n: Int, s: Int): Int =
   }
 
 def main() = {
-  val n = commandLineArgs().headOption.getOrElse { "" }.toInt.getOrElse { 10 };
+  val n = attempt { commandLineArgs().headOption.getOrElse { "" }.toInt } { 10 };
   val r = run(n, n);
   println(r)
 }

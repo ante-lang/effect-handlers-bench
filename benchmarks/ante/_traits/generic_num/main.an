@@ -1,0 +1,21 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+
+// Arithmetic through the `Add`, `Sub`, `Mul`, `Div`, `Eq` and `Cmp` dictionaries in generic, recursive code
+collatz_steps (x: t) (steps: t) (one: t) {Add t} {Sub t} {Mul t} {Div t} {Eq t pure} {Copy t}: t =
+    two = one + one
+    if x == one then steps
+    else
+        next = if x - x / two * two == one then x * (two + one) + one else x / two
+        collatz_steps next (steps + one) one
+
+total_steps (i: t) (n: t) (total: t) (zero: t) (one: t) {Add t} {Sub t} {Mul t} {Div t} {Eq t pure} {Cmp t} {Copy t}: t =
+    if i < n then
+        steps = collatz_steps i zero one
+        total_steps (i + one) n (total + steps) zero one
+    else total
+
+main () =
+    n = on_fail (do parse_i64 (nth Env.args 1)) do 10
+    println (total_steps 1 n 0 0 1)

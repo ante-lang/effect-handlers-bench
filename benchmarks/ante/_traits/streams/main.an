@@ -1,0 +1,12 @@
+import Std.Env
+import Std.Stream.nth, sum
+import Std.String.parse_i64
+
+// Generic stream adapters over ranges, each step going through `Stream`, `Num` and `Add`
+main () =
+    n = on_fail (do parse_i64 (nth Env.args 1)) do 10
+    var total = 0
+    for i in 0 .. n do
+        squares = map (0 .. i % 64) (fn x -> x * x)
+        total += sum (filter squares (fn x -> x.* % 3 != 0)) 0
+    println total

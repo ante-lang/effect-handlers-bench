@@ -1,16 +1,13 @@
-import immutable/list
-import immutable/option
-import io/args
-import text/string
+import args
 
 type Solution = List[Int]
 
-effect Search {
+interface Search {
   def pick(size: Int): Int
   def fail(): Nothing
 }
 
-def safe(queen: Int, diag: Int, xs: Solution): Boolean =
+def safe(queen: Int, diag: Int, xs: Solution): Bool =
   xs match {
     case Nil() => true
     case Cons(q, qs) => if (queen != q && queen != q + diag && queen != q - diag) {
@@ -52,7 +49,7 @@ def run(n: Int): Int =
   }
 
 def main() = {
-  val n = commandLineArgs().headOption.getOrElse { "" }.toInt.getOrElse { 5 };
+  val n = attempt { commandLineArgs().headOption.getOrElse { "" }.toInt } { 5 };
   val r = run(n);
   println(r)
 }

@@ -1,0 +1,45 @@
+# Local build of the libmpeff benchmarks on arm64 macOS.
+# libmprompt v0.6.3 hangs on arm64 macOS, so this links against libmprompt master built with
+#   cmake -DMP_USE_C=ON -DCMAKE_BUILD_TYPE=Release (Apple clang) in $(LIBMPEFF)/out/release.
+# -stack_size: resume_nontail nests one handler frame per operation on the main stack
+#   (~420 B each), so n=20000 overflows the default 8 MiB stack; libmprompt's SIGSEGV
+#   handler then returns without re-raising and the process spins forever.
+# mp_config.c: see the comment there.
+# -object_path_lto + TMPDIR: LTO temporaries fail to write in the default locations here.
+#
+# Usage: make -f Makefile.local build|test|clean
+
+ROOT     := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
+LIBMPEFF ?= $(ROOT)/.tools/src/libmprompt-master
+LIB      := $(LIBMPEFF)/out/release
+TMP      := $(ROOT)/.tools/tmp
+
+CFLAGS   := -std=gnu99 -O3 -flto -w -I$(LIBMPEFF)/include
+LDFLAGS  := -Wl,-stack_size,0x4000000
+
+BENCHMARKS := countdown fibonacci_recursive product_early iterator generator parsing_dollars resume_nontail handler_sieve
+
+build:
+	@mkdir -p $(TMP)
+	@set -e; for b in $(BENCHMARKS); do \
+		echo "libmpeff $$b"; \
+		TMPDIR=$(TMP) clang $(CFLAGS) $(LDFLAGS) -Wl,-object_path_lto,$(TMP)/lto_$$b.o \
+			-o $$b/main $$b/main.c mp_config.c $(LIB)/libmpeff.a $(LIB)/libmprompt.a; \
+	done
+
+test_cmd = cd $(1) ; ./main $(2) > actual ; echo $(3) > expected ; diff expected actual
+
+test: build
+	$(call test_cmd, countdown, 5, 0)
+	$(call test_cmd, fibonacci_recursive, 5, 5)
+	$(call test_cmd, product_early, 5, 0)
+	$(call test_cmd, iterator, 5, 15)
+	$(call test_cmd, generator, 5, 57)
+	$(call test_cmd, parsing_dollars, 10, 55)
+	$(call test_cmd, resume_nontail, 5, 37)
+	$(call test_cmd, handler_sieve, 10, 17)
+
+clean:
+	-rm */main
+	-rm */expected
+	-rm */actual

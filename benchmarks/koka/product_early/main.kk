@@ -16,7 +16,7 @@ fun enumerate(i : int)
    else Cons(i, enumerate(i - 1))
 
 fun run-product(xs : list<int>)
-  with ctl done(r) r
+  with final ctl done(r) r
   product(xs)
 
 fun run(n : int)
@@ -28,7 +28,7 @@ fun run(n : int)
   loop(n, 0)
 
 pub fun main()
-  val n = get-args().head("").parse-int-default(5)
+  val n = get-args().head("").parse-int.default(5)
   val r = run(n)
   println(r)
 

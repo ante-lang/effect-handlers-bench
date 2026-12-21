@@ -11,3 +11,23 @@ _results
 *.hi
 *.dyn_o
 *.dyn_hi
+*.cmi
+*.cmx
+
+# Locally installed compilers, libraries and temporaries
+/.tools/
+
+# Benchmark build outputs
+/benchmarks/**/main
+/benchmarks/**/out/
+.koka/
+# Sources copied or generated into each benchmark by `make build`
+/benchmarks/hia/*/HIA/
+/benchmarks/eff/*/OcamlHeader.ml
+/benchmarks/eff/*/generated.ml
+
+# Output of `make test` and `make bench`
+/benchmarks/*/*/actual
+/benchmarks/*/*/expected
+/benchmarks/*/results.csv
+/results/**/*.log

@@ -1,7 +1,4 @@
-import immutable/list
-import immutable/option
-import io/args
-import text/string
+import args
 
 def fibonacci(n: Int): Int =
   if (n == 0) {
@@ -13,7 +10,7 @@ def fibonacci(n: Int): Int =
   }
 
 def main() = {
-  val n = commandLineArgs().headOption.getOrElse { "" }.toInt.getOrElse { 5 };
+  val n = attempt { commandLineArgs().headOption.getOrElse { "" }.toInt } { 5 };
   val r = fibonacci(n);
   println(r)
 }

@@ -1,0 +1,14 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+import Std.Collections.Vec
+
+// Comparing nested vectors goes through `eq_vec`, an impl with an `Eq` parameter
+main () =
+    n = on_fail (do parse_i64 (nth Env.args 1)) do 10
+    rows = Vec.of (map (0 .. 100) fn i -> Vec.of (0 .. i % 50))
+    other = Vec.of (map (0 .. 100) fn i -> Vec.of (0 .. i % 50))
+    var equal = 0
+    for _ in 0 .. n do
+        if rows == other then equal += 1
+    println equal

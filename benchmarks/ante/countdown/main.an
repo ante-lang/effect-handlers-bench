@@ -1,0 +1,26 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+
+effect State =
+    get: fn Unit -> I64
+    set: fn I64 -> Unit
+
+countdown (): I64 can State =
+    i = get ()
+    if i == 0 then i
+    else
+        set (i - 1)
+        countdown ()
+
+run (n: I64): I64 =
+    var s = n
+    handle countdown ()
+    | get () -> resume s
+    | set i ->
+        s := i
+        resume ()
+
+main () =
+    n = parse_i64 (nth Env.args 1) ~> on_fail do 5
+    println (run n)

@@ -1,0 +1,29 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+import Std.Math.abs
+
+effect Operator =
+    operator: fn I64 -> Unit
+
+loop_ (i: I64) (s: I64): I64 can Operator =
+    if i == 0 then s
+    else
+        operator i
+        loop_ (i - 1) s
+
+run (n: I64) (s: I64): I64 =
+    handle loop_ n s
+    | operator x ->
+        y = resume ()
+        abs (x - (503 * y) + 37) % 1009
+
+repeat (n: I64): I64 =
+    loop (l = 1000) (s = 0) ->
+        if l == 0 then s
+        else recur (l - 1) (run n s)
+
+main () =
+    n = parse_i64 (nth Env.args 1) ~> on_fail do 5
+    r = repeat n
+    println r

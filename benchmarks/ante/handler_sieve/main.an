@@ -1,0 +1,24 @@
+import Std.Env
+import Std.Stream.nth
+import Std.String.parse_i64
+
+effect Prime =
+    prime: fn I64 -> Bool
+
+primes (i: I64) (n: I64) (a: I64): I64 can Prime =
+    if i >= n then a
+    else if prime i then
+        handle primes (i + 1) n (a + i)
+        | prime e ->
+            if e % i == 0 then resume false
+            else resume (prime e)
+    else primes (i + 1) n a
+
+run (n: I64): I64 =
+    handle primes 2 n 0
+    | prime _ -> resume true
+
+main () =
+    n = parse_i64 (nth Env.args 1) ~> on_fail do 10
+    r = run n
+    println r
