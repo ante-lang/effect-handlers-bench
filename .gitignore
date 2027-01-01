@@ -21,6 +21,9 @@ _results
 /benchmarks/**/main
 /benchmarks/**/out/
 .koka/
+/benchmarks/flix/*/artifact/
+/benchmarks/flix/*/build/
+/benchmarks/flix/*/lib/
 # Sources copied or generated into each benchmark by `make build`
 /benchmarks/hia/*/HIA/
 /benchmarks/eff/*/OcamlHeader.ml
@@ -30,4 +33,7 @@ _results
 /benchmarks/*/*/actual
 /benchmarks/*/*/expected
 /benchmarks/*/results.csv
+# Output of results/comparison/run.sh, collect.py and chart.py
 /results/**/*.log
+/results/**/*.json
+/results/**/*.svg
